@@ -40,7 +40,7 @@
       cursor: pointer;
     }
 
-    /* Solo visible en la escena de la galaxia: nombre de la canción y botón play */
+    /* Visible desde el inicio: nombre de la canción y botón play */
     #sp-widget {
       position: fixed;
       top: 16px;
@@ -56,16 +56,8 @@
       backdrop-filter: blur(10px);
       z-index: 20;
       user-select: none;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px);
-      pointer-events: none;
-      transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s ease;
-    }
-    #sp-widget.visible {
       opacity: 1;
       visibility: visible;
-      transform: translateY(0);
       pointer-events: auto;
     }
     .sp-title {
@@ -203,7 +195,7 @@
     <div id="stage">
       <canvas id="c"></canvas>
 
-      <!-- Solo aparece en la escena de la galaxia: nombre de la canción y botón play -->
+      <!-- Visible desde el inicio: nombre de la canción y botón play -->
       <aside id="sp-widget" aria-label="Reproductor de música">
         <div class="sp-title">What Would I Do?</div>
         <button id="sp-toggle" type="button" title="Reproducir / Pausar">▶</button>
@@ -341,14 +333,12 @@
     }
 
     // ---- Audio oculto de YouTube: https://youtu.be/BhVpbF4nWsw?si=kmqDdJSs6-b3hMBW ----
-    const spWidget = document.getElementById('sp-widget');
     const spToggle = document.getElementById('sp-toggle');
 
     let ytPlayer = null;
     let ytReady = false;
     let isSongPlaying = false;
-    let pendingPlayOnGalaxy = false;
-    let galaxyAudioTriggered = false;
+    let pendingAutoPlay = true;
     let manualPausedByUser = false;
 
     window.onYouTubeIframeAPIReady = function () {
@@ -357,7 +347,7 @@
         width: '1',
         videoId: 'BhVpbF4nWsw',
         playerVars: {
-          autoplay: 0,
+          autoplay: 1,
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -370,8 +360,8 @@
           onReady: function () {
             ytReady = true;
             ytPlayer.setVolume(100);
-            if (pendingPlayOnGalaxy && !manualPausedByUser) {
-              playRealSong(true);
+            if (pendingAutoPlay && !manualPausedByUser) {
+              playRealSong();
             }
           },
           onStateChange: function (e) {
@@ -387,21 +377,20 @@
       });
     };
 
-    function playRealSong(fromGalaxyAuto = false) {
-      if (fromGalaxyAuto && manualPausedByUser) return;
+    function playRealSong() {
       if (!ytReady || !ytPlayer) {
-        pendingPlayOnGalaxy = true;
+        pendingAutoPlay = true;
         return;
       }
-      pendingPlayOnGalaxy = false;
+      pendingAutoPlay = false;
       ytPlayer.unMute();
       ytPlayer.setVolume(100);
       ytPlayer.playVideo();
     }
 
-    function pauseRealSong(byUser = false) {
-      if (byUser) manualPausedByUser = true;
-      pendingPlayOnGalaxy = false;
+    function pauseRealSong() {
+      manualPausedByUser = true;
+      pendingAutoPlay = false;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
       isSongPlaying = false;
       spToggle.textContent = '▶';
@@ -411,11 +400,18 @@
       e.stopPropagation();
       if (!isSongPlaying) {
         manualPausedByUser = false;
-        playRealSong(false);
+        playRealSong();
       } else {
-        pauseRealSong(true);
+        pauseRealSong();
       }
     });
+
+    // Si el navegador bloquea el autoplay inicial, arranca al primer toque en la página
+    document.addEventListener('pointerdown', () => {
+      if (!isSongPlaying && !manualPausedByUser) {
+        playRealSong();
+      }
+    }, { once: true });
 
     // ---- motor principal
     const S = [S1, S4, S5], st = [0, 24, 40], ramp = " .':-~=+*xo#%W&8M@", cache = {}, col = k => cache[k] || (cache[k] = 'rgb(' + (((k >> 10) << 3) | 4) + ',' + ((((k >> 5) & 31) << 3) | 4) + ',' + (((k & 31) << 3) | 4) + ')');
@@ -428,14 +424,6 @@
 
       const m = i => i <= 0 ? 1 : i > 2 ? 0 : sm((T - (st[i] - 1.2)) / 2.4), w = [0, 1, 2].map(i => m(i) - m(i + 1)), act = []; dom = 0;
       for (let i = 0; i < 3; i++) { if (w[i] > .002) act.push(i); if (w[i] > w[dom]) dom = i }
-
-      // Mostrar solo en la escena de la galaxia
-      const inGalaxy = dom === 2 || T >= st[2];
-      spWidget.classList.toggle('visible', inGalaxy);
-      if (inGalaxy && !galaxyAudioTriggered) {
-        galaxyAudioTriggered = true;
-        playRealSong(true);
-      }
 
       if (w[1] > .002) fill4(); if (w[0] > .002) fillOv();
       a.fillStyle = '#05060c'; a.fillRect(0, 0, W, H); a.font = 'bold ' + fs + 'px ui-monospace,Menlo,Consolas,monospace'; a.textAlign = 'center'; a.textBaseline = 'middle';
@@ -464,19 +452,14 @@
     function next() {
       if (dom >= 2) { replay(); return }
       T = st[dom + 1] - 1.2 + .01;
-      if (dom + 1 === 2 && !galaxyAudioTriggered) {
-        galaxyAudioTriggered = true;
-        spWidget.classList.add('visible');
-        playRealSong(true);
-      }
     }
 
     function replay() {
-      T = 0; typed = -2; galaxyAudioTriggered = false; manualPausedByUser = false; pendingPlayOnGalaxy = false;
-      spWidget.classList.remove('visible');
-      if (ytReady && ytPlayer) { ytPlayer.pauseVideo(); ytPlayer.seekTo(0, true); }
-      isSongPlaying = false;
-      spToggle.textContent = '▶';
+      T = 0; typed = -2;
+      if (ytReady && ytPlayer && !manualPausedByUser) {
+        ytPlayer.seekTo(0, true);
+        playRealSong();
+      }
       box.classList.remove('on'); box.textContent = '';
     }
 
