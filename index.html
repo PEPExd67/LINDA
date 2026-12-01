@@ -40,142 +40,43 @@
       cursor: pointer;
     }
 
-    /* Mini reproductor estilo Spotify (oculto hasta la escena de la galaxia) */
+    /* Solo visible en la escena de la galaxia: nombre de la canción y botón play */
     #sp-widget {
-      position: absolute;
+      position: fixed;
       top: 16px;
       right: 16px;
-      width: 230px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       background: var(--card-bg);
       border: 1px solid var(--card-bd);
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 22px rgba(255, 120, 200, 0.18);
+      border-radius: 999px;
+      padding: 8px 10px 8px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 22px rgba(255, 120, 200, 0.2);
       backdrop-filter: blur(10px);
-      z-index: 10;
+      z-index: 20;
       user-select: none;
       opacity: 0;
+      visibility: hidden;
       transform: translateY(-10px);
       pointer-events: none;
-      transition: opacity 0.9s ease, transform 0.9s ease;
+      transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s ease;
     }
     #sp-widget.visible {
       opacity: 1;
+      visibility: visible;
       transform: translateY(0);
       pointer-events: auto;
     }
-    .sp-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 10px;
-      letter-spacing: 0.5px;
-      color: #b5beca;
-    }
-    .sp-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #e8eef7;
-      font-weight: 600;
-    }
-    .sp-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #6e7681;
-      transition: background 0.3s, box-shadow 0.3s;
-    }
-    #sp-widget.playing .sp-dot {
-      background: var(--sp);
-      box-shadow: 0 0 8px var(--sp);
-    }
-    .sp-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .sp-info {
-      min-width: 0;
-      flex: 1;
-    }
     .sp-title {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #ffffff;
       white-space: nowrap;
+      max-width: 210px;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    .sp-artist {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11.5px;
-      color: #a4adba;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sp-status {
-      font-size: 10px;
-      color: #ff9ed8;
-      margin-top: 6px;
-      min-height: 13px;
-    }
-    #sp-widget.playing .sp-status {
-      color: #7ee787;
-    }
-    .sp-prog-wrap {
-      margin-top: 9px;
-    }
-    .sp-bar {
-      width: 100%;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .sp-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--sp);
-      border-radius: 999px;
-      transition: width 0.25s linear;
-    }
-    .sp-times {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: #8b949e;
-      margin-top: 4px;
-    }
-    .sp-eq {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-    .sp-eq span {
-      width: 2.5px;
-      height: 4px;
-      border-radius: 2px;
-      background: var(--sp);
-      opacity: 0.35;
-      transition: height 0.15s ease, opacity 0.25s ease;
-    }
-    #sp-widget.playing .sp-eq span {
-      opacity: 1;
-      animation: eqBounce 0.85s infinite ease-in-out;
-    }
-    #sp-widget.playing .sp-eq span:nth-child(2) { animation-delay: 0.15s; }
-    #sp-widget.playing .sp-eq span:nth-child(3) { animation-delay: 0.3s; }
-    #sp-widget.playing .sp-eq span:nth-child(4) { animation-delay: 0.45s; }
-    @keyframes eqBounce {
-      0%, 100% { height: 4px; }
-      50% { height: 12px; }
     }
     #sp-toggle {
       width: 34px;
@@ -197,11 +98,13 @@
       color: #061109;
     }
 
+    /* Video de YouTube oculto por completo */
     #yt-hidden {
       position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.001;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
       pointer-events: none;
       left: -9999px;
       top: -9999px;
@@ -278,13 +181,18 @@
       #sp-widget {
         top: 12px;
         right: 12px;
-        width: 195px;
-        padding: 10px 12px;
-        border-radius: 12px;
+        padding: 6px 8px 6px 13px;
+        gap: 8px;
       }
-      .sp-title { font-size: 12.5px; }
-      .sp-artist { font-size: 10.5px; }
-      #sp-toggle { width: 30px; height: 30px; font-size: 11px; }
+      .sp-title {
+        font-size: 12px;
+        max-width: 145px;
+      }
+      #sp-toggle {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+      }
       #bar .t { display: none; }
       .d { flex: 1; }
     }
@@ -295,29 +203,10 @@
     <div id="stage">
       <canvas id="c"></canvas>
 
-      <!-- Reproductor limpio estilo Spotify (solo visible en la escena de la galaxia) -->
+      <!-- Solo aparece en la escena de la galaxia: nombre de la canción y botón play -->
       <aside id="sp-widget" aria-label="Reproductor de música">
-        <div class="sp-top">
-          <span class="sp-badge"><span class="sp-dot"></span>SPOTIFY</span>
-          <div class="sp-eq" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-        <div class="sp-main">
-          <div class="sp-info">
-            <div class="sp-title">What Would I Do?</div>
-            <div class="sp-artist">Strawberry Guy</div>
-          </div>
-          <button id="sp-toggle" type="button" title="Reproducir / Pausar">▶</button>
-        </div>
-        <div class="sp-status" id="sp-status">Listo para sonar</div>
-        <div class="sp-prog-wrap">
-          <div class="sp-bar"><div class="sp-fill" id="sp-fill"></div></div>
-          <div class="sp-times">
-            <span id="sp-cur">0:00</span>
-            <span id="sp-dur">3:52</span>
-          </div>
-        </div>
+        <div class="sp-title">What Would I Do?</div>
+        <button id="sp-toggle" type="button" title="Reproducir / Pausar">▶</button>
       </aside>
 
       <div id="box"></div>
@@ -331,6 +220,7 @@
     </div>
   </div>
 
+  <!-- Video de YouTube oculto (BhVpbF4nWsw) -->
   <div id="yt-hidden"><div id="yt-player"></div></div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -450,13 +340,9 @@
       set(R, G, B, ch)
     }
 
-    // ---- Reproductor estilo Spotify ("What Would I Do?" - Strawberry Guy) ----
+    // ---- Audio oculto de YouTube: https://youtu.be/BhVpbF4nWsw?si=kmqDdJSs6-b3hMBW ----
     const spWidget = document.getElementById('sp-widget');
-    const spStatus = document.getElementById('sp-status');
     const spToggle = document.getElementById('sp-toggle');
-    const spFill = document.getElementById('sp-fill');
-    const spCur = document.getElementById('sp-cur');
-    const spDur = document.getElementById('sp-dur');
 
     let ytPlayer = null;
     let ytReady = false;
@@ -465,17 +351,11 @@
     let galaxyAudioTriggered = false;
     let manualPausedByUser = false;
 
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '0:00';
-      const s = Math.floor(sec);
-      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    }
-
     window.onYouTubeIframeAPIReady = function () {
       ytPlayer = new YT.Player('yt-player', {
         height: '1',
         width: '1',
-        videoId: 'J1s5m04X8zM', // Strawberry Guy - What Would I Do?
+        videoId: 'BhVpbF4nWsw',
         playerVars: {
           autoplay: 0,
           controls: 0,
@@ -497,19 +377,10 @@
           onStateChange: function (e) {
             if (e.data === YT.PlayerState.PLAYING) {
               isSongPlaying = true;
-              spWidget.classList.add('playing');
               spToggle.textContent = '❚❚';
-              spStatus.textContent = 'Reproduciendo ahora';
-            } else if (e.data === YT.PlayerState.PAUSED) {
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
               isSongPlaying = false;
-              spWidget.classList.remove('playing');
               spToggle.textContent = '▶';
-              spStatus.textContent = 'Pausada';
-            } else if (e.data === YT.PlayerState.ENDED) {
-              isSongPlaying = false;
-              spWidget.classList.remove('playing');
-              spToggle.textContent = '▶';
-              spStatus.textContent = 'Finalizada';
             }
           }
         }
@@ -520,18 +391,12 @@
       if (fromGalaxyAuto && manualPausedByUser) return;
       if (!ytReady || !ytPlayer) {
         pendingPlayOnGalaxy = true;
-        spStatus.textContent = 'Cargando canción...';
         return;
       }
       pendingPlayOnGalaxy = false;
       ytPlayer.unMute();
       ytPlayer.setVolume(100);
       ytPlayer.playVideo();
-      setTimeout(() => {
-        if (!isSongPlaying) {
-          spStatus.textContent = 'Toca ▶ para escuchar';
-        }
-      }, 900);
     }
 
     function pauseRealSong(byUser = false) {
@@ -539,9 +404,7 @@
       pendingPlayOnGalaxy = false;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
       isSongPlaying = false;
-      spWidget.classList.remove('playing');
       spToggle.textContent = '▶';
-      spStatus.textContent = 'Pausada';
     }
 
     spToggle.addEventListener('click', (e) => {
@@ -553,16 +416,6 @@
         pauseRealSong(true);
       }
     });
-
-    setInterval(() => {
-      if (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
-        const dur = ytPlayer.getDuration() || 232;
-        const cur = ytPlayer.getCurrentTime() || 0;
-        spFill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
-        spCur.textContent = fmtTime(cur);
-        if (dur > 0) spDur.textContent = fmtTime(dur);
-      }
-    }, 300);
 
     // ---- motor principal
     const S = [S1, S4, S5], st = [0, 24, 40], ramp = " .':-~=+*xo#%W&8M@", cache = {}, col = k => cache[k] || (cache[k] = 'rgb(' + (((k >> 10) << 3) | 4) + ',' + ((((k >> 5) & 31) << 3) | 4) + ',' + (((k & 31) << 3) | 4) + ')');
@@ -576,8 +429,8 @@
       const m = i => i <= 0 ? 1 : i > 2 ? 0 : sm((T - (st[i] - 1.2)) / 2.4), w = [0, 1, 2].map(i => m(i) - m(i + 1)), act = []; dom = 0;
       for (let i = 0; i < 3; i++) { if (w[i] > .002) act.push(i); if (w[i] > w[dom]) dom = i }
 
-      // Mostrar el reproductor y reproducir la música SOLO en la última escena (galaxia)
-      const inGalaxy = dom === 2 || T >= st[2] - 0.6;
+      // Mostrar solo en la escena de la galaxia
+      const inGalaxy = dom === 2 || T >= st[2];
       spWidget.classList.toggle('visible', inGalaxy);
       if (inGalaxy && !galaxyAudioTriggered) {
         galaxyAudioTriggered = true;
@@ -623,9 +476,7 @@
       spWidget.classList.remove('visible');
       if (ytReady && ytPlayer) { ytPlayer.pauseVideo(); ytPlayer.seekTo(0, true); }
       isSongPlaying = false;
-      spFill.style.width = '0%'; spCur.textContent = '0:00';
-      spWidget.classList.remove('playing'); spToggle.textContent = '▶';
-      spStatus.textContent = 'Listo para sonar';
+      spToggle.textContent = '▶';
       box.classList.remove('on'); box.textContent = '';
     }
 
