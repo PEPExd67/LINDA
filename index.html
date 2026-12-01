@@ -10,8 +10,8 @@
       --fg: #c9d1d9;
       --ac: #ff8ad0;
       --sp: #1db954;
-      --card-bg: rgba(12, 14, 24, 0.82);
-      --card-bd: rgba(255, 138, 208, 0.28);
+      --card-bg: rgba(12, 14, 24, 0.85);
+      --card-bd: rgba(255, 138, 208, 0.32);
     }
     html, body {
       margin: 0;
@@ -40,34 +40,43 @@
       cursor: pointer;
     }
 
-    /* Tarjeta flotante lateral: Foto ASCII + Reproductor estilo Spotify */
+    /* Mini reproductor estilo Spotify (oculto hasta la escena de la galaxia) */
     #sp-widget {
       position: absolute;
       top: 16px;
       right: 16px;
-      width: 215px;
+      width: 230px;
       background: var(--card-bg);
       border: 1px solid var(--card-bd);
       border-radius: 14px;
-      padding: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 120, 200, 0.16);
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 22px rgba(255, 120, 200, 0.18);
       backdrop-filter: blur(10px);
       z-index: 10;
       user-select: none;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    #sp-widget.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
     .sp-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       font-size: 10px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       color: #b5beca;
     }
     .sp-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       color: #e8eef7;
       font-weight: 600;
     }
@@ -78,30 +87,23 @@
       background: #6e7681;
       transition: background 0.3s, box-shadow 0.3s;
     }
-    .sp-widget.playing .sp-dot {
+    #sp-widget.playing .sp-dot {
       background: var(--sp);
       box-shadow: 0 0 8px var(--sp);
     }
-    .sp-art-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #070912;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .sp-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    canvas#aurora-ascii {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-    .sp-meta {
-      margin-top: 9px;
+    .sp-info {
+      min-width: 0;
+      flex: 1;
     }
     .sp-title {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #ffffff;
       white-space: nowrap;
@@ -110,7 +112,7 @@
     }
     .sp-artist {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 11px;
+      font-size: 11.5px;
       color: #a4adba;
       margin-top: 2px;
       white-space: nowrap;
@@ -120,14 +122,14 @@
     .sp-status {
       font-size: 10px;
       color: #ff9ed8;
-      margin-top: 4px;
+      margin-top: 6px;
       min-height: 13px;
     }
-    .sp-widget.playing .sp-status {
+    #sp-widget.playing .sp-status {
       color: #7ee787;
     }
     .sp-prog-wrap {
-      margin-top: 8px;
+      margin-top: 9px;
     }
     .sp-bar {
       width: 100%;
@@ -146,45 +148,39 @@
     .sp-times {
       display: flex;
       justify-content: space-between;
-      font-size: 9px;
+      font-size: 9.5px;
       color: #8b949e;
       margin-top: 4px;
     }
-    .sp-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 7px;
-      gap: 6px;
-    }
     .sp-eq {
-      display: flex;
+      display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 14px;
+      height: 12px;
     }
     .sp-eq span {
-      width: 3px;
+      width: 2.5px;
       height: 4px;
       border-radius: 2px;
       background: var(--sp);
       opacity: 0.35;
       transition: height 0.15s ease, opacity 0.25s ease;
     }
-    .sp-widget.playing .sp-eq span {
+    #sp-widget.playing .sp-eq span {
       opacity: 1;
       animation: eqBounce 0.85s infinite ease-in-out;
     }
-    .sp-widget.playing .sp-eq span:nth-child(2) { animation-delay: 0.15s; }
-    .sp-widget.playing .sp-eq span:nth-child(3) { animation-delay: 0.3s; }
-    .sp-widget.playing .sp-eq span:nth-child(4) { animation-delay: 0.45s; }
+    #sp-widget.playing .sp-eq span:nth-child(2) { animation-delay: 0.15s; }
+    #sp-widget.playing .sp-eq span:nth-child(3) { animation-delay: 0.3s; }
+    #sp-widget.playing .sp-eq span:nth-child(4) { animation-delay: 0.45s; }
     @keyframes eqBounce {
       0%, 100% { height: 4px; }
-      50% { height: 14px; }
+      50% { height: 12px; }
     }
     #sp-toggle {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
       border-radius: 50%;
       padding: 0;
       display: grid;
@@ -193,15 +189,14 @@
       color: #061109;
       border: none;
       font-weight: 700;
-      font-size: 12px;
-      box-shadow: 0 0 12px rgba(29, 185, 84, 0.4);
+      font-size: 13px;
+      box-shadow: 0 0 12px rgba(29, 185, 84, 0.45);
     }
     #sp-toggle:hover {
       transform: scale(1.06);
       color: #061109;
     }
 
-    /* Contenedor oculto para el stream real de audio */
     #yt-hidden {
       position: fixed;
       width: 1px;
@@ -281,16 +276,15 @@
 
     @media (max-width: 640px) {
       #sp-widget {
-        top: 10px;
-        right: 10px;
-        width: 132px;
-        padding: 7px;
-        border-radius: 11px;
+        top: 12px;
+        right: 12px;
+        width: 195px;
+        padding: 10px 12px;
+        border-radius: 12px;
       }
-      .sp-title { font-size: 11px; }
-      .sp-artist { font-size: 9.5px; }
-      .sp-status { font-size: 8.5px; }
-      #sp-toggle { width: 25px; height: 25px; font-size: 10px; }
+      .sp-title { font-size: 12.5px; }
+      .sp-artist { font-size: 10.5px; }
+      #sp-toggle { width: 30px; height: 30px; font-size: 11px; }
       #bar .t { display: none; }
       .d { flex: 1; }
     }
@@ -301,32 +295,28 @@
     <div id="stage">
       <canvas id="c"></canvas>
 
-      <!-- Tarjeta lateral con Foto de Aurora en ASCII + Reproductor estilo Spotify -->
+      <!-- Reproductor limpio estilo Spotify (solo visible en la escena de la galaxia) -->
       <aside id="sp-widget" aria-label="Reproductor de música">
         <div class="sp-top">
           <span class="sp-badge"><span class="sp-dot"></span>SPOTIFY</span>
-          <span>AURORA</span>
+          <div class="sp-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
         </div>
-        <div class="sp-art-wrap">
-          <canvas id="aurora-ascii"></canvas>
+        <div class="sp-main">
+          <div class="sp-info">
+            <div class="sp-title">What Would I Do?</div>
+            <div class="sp-artist">Strawberry Guy</div>
+          </div>
+          <button id="sp-toggle" type="button" title="Reproducir / Pausar">▶</button>
         </div>
-        <div class="sp-meta">
-          <div class="sp-title">What Would I Do?</div>
-          <div class="sp-artist">Strawberry Guy</div>
-          <div class="sp-status" id="sp-status">Suena al llegar a la galaxia</div>
-        </div>
+        <div class="sp-status" id="sp-status">Listo para sonar</div>
         <div class="sp-prog-wrap">
           <div class="sp-bar"><div class="sp-fill" id="sp-fill"></div></div>
           <div class="sp-times">
             <span id="sp-cur">0:00</span>
             <span id="sp-dur">3:52</span>
           </div>
-        </div>
-        <div class="sp-controls">
-          <div class="sp-eq" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <button id="sp-toggle" type="button" title="Reproducir / Pausar">▶</button>
         </div>
       </aside>
 
@@ -358,7 +348,6 @@
       cw = W / cols; fs = cw / .6; rows = Math.floor(H / fs); Hh = rows * fs; A = W / Hh;
       const N = cols * rows; PRE();
       bR = new Float32Array(N); bG = new Float32Array(N); bB = new Float32Array(N); bZ = new Float32Array(N); bA = new Float32Array(N); bC = new Array(N);
-      resizeAuroraAscii();
     }
 
     // ---- Scene 1: valle de flores (montañas, lago, bosque, cerezos)
@@ -455,132 +444,13 @@
       for (const p of PL) {
         const ang = p[1] + p[0] * T, cx = A * .5 + A * p[2] * Math.cos(ang), cy = .4 + p[3] * Math.sin(ang), Rr = p[4], dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
         if (d < Rr) { const nx = dx / Rr, ny = dy / Rr, nz = Math.sqrt(1 - nx * nx - ny * ny), l = .05 + 1.1 * Math.max(0, -nx * .9 - ny * .35 + nz * .2), b = Rr < .02 ? 1 : 1 + .15 * Math.sin(ny * 10); R = p[5][0] * l * b; G = p[5][1] * l * b; B = p[5][2] * l * b; ch = null }
-        const rg = p[6]? ringI(dx, dy, Rr, d) : 0; if (rg) { R = 230 * rg; G = 200 * rg; B = 140 * rg }
+        const rg = p[6] ? ringI(dx, dy, Rr, d) : 0; if (rg) { R = 230 * rg; G = 200 * rg; B = 140 * rg }
         if (Rr < .02) { const e = Math.exp(-d * d / (Rr * Rr * 3)); R += 170 * e; G += 170 * e; B += 200 * e }
       }
       set(R, G, B, ch)
     }
 
-    // ---- Foto de Aurora en Arte ASCII Animado dentro del reproductor Spotify ----
-    const acv = document.getElementById('aurora-ascii'), actx = acv.getContext('2d');
-    const sCv = document.createElement('canvas'), sCtx = sCv.getContext('2d');
-    let aCols = 42, aRows = 56, aCw = 4, aFs = 6.5, aPixels = null, aReady = false;
-    const aRamp = " .:-=+*#%@";
-
-    function buildAuroraPortraitSource() {
-      const pw = 120, ph = 160;
-      sCv.width = pw; sCv.height = ph;
-      const gBg = sCtx.createLinearGradient(0, 0, pw, ph);
-      gBg.addColorStop(0, '#3a232b');
-      gBg.addColorStop(0.55, '#5d4756');
-      gBg.addColorStop(1, '#263445');
-      sCtx.fillStyle = gBg;
-      sCtx.fillRect(0, 0, pw, ph);
-
-      sCtx.fillStyle = '#181822';
-      sCtx.fillRect(8, 72, 62, 82);
-      for (let i = 0; i < 42; i++) {
-        const fx = 12 + ((i * 23) % 52), fy = 78 + ((i * 19) % 70);
-        sCtx.fillStyle = i % 2 ? '#e6e1ea' : '#c8b6c6';
-        sCtx.fillRect(fx, fy, 2, 2);
-      }
-
-      sCtx.fillStyle = '#141118';
-      sCtx.beginPath();
-      sCtx.ellipse(76, 62, 36, 44, -0.35, 0, Math.PI * 2);
-      sCtx.fill();
-
-      sCtx.fillStyle = '#d49a89';
-      sCtx.beginPath();
-      sCtx.ellipse(66, 86, 25, 34, -0.55, 0, Math.PI * 2);
-      sCtx.fill();
-
-      sCtx.fillStyle = '#a86f63';
-      sCtx.beginPath();
-      sCtx.ellipse(57, 94, 15, 22, -0.55, 0, Math.PI * 2);
-      sCtx.fill();
-
-      for (const [ex, ey, rx, ry] of [[68, 72, 6.5, 5.2], [86, 94, 5.5, 4.4]]) {
-        sCtx.fillStyle = '#f2ecee';
-        sCtx.beginPath();
-        sCtx.ellipse(ex, ey, rx, ry, -0.4, 0, Math.PI * 2);
-        sCtx.fill();
-        sCtx.fillStyle = '#120e14';
-        sCtx.beginPath();
-        sCtx.arc(ex - 1, ey + 0.5, ry * 0.62, 0, Math.PI * 2);
-        sCtx.fill();
-        sCtx.fillStyle = '#ffffff';
-        sCtx.fillRect(ex - 2.5, ey - 1.5, 1.8, 1.8);
-      }
-
-      sCtx.fillStyle = '#b95b6e';
-      sCtx.beginPath();
-      sCtx.ellipse(51, 93, 6.5, 3.6, -0.65, 0, Math.PI * 2);
-      sCtx.fill();
-
-      const imgData = sCtx.getImageData(0, 0, pw, ph).data;
-      aPixels = [];
-      for (let r = 0; r < aRows; r++) {
-        const row = [];
-        const sy = Math.min(ph - 1, Math.floor(((r + 0.5) / aRows) * ph));
-        for (let c = 0; c < aCols; c++) {
-          const sx = Math.min(pw - 1, Math.floor(((c + 0.5) / aCols) * pw));
-          const idx = (sy * pw + sx) * 4;
-          row.push([imgData[idx], imgData[idx + 1], imgData[idx + 2]]);
-        }
-        aPixels.push(row);
-      }
-      aReady = true;
-    }
-
-    function resizeAuroraAscii() {
-      const d = Math.min(1.5, devicePixelRatio || 1);
-      const w = acv.clientWidth || 190;
-      const h = acv.clientHeight || 250;
-      acv.width = Math.round(w * d);
-      acv.height = Math.round(h * d);
-      const small = w < 150;
-      aCols = small ? 32 : 44;
-      aCw = acv.width / aCols;
-      aFs = aCw / 0.62;
-      aRows = Math.max(24, Math.floor(acv.height / aFs));
-      buildAuroraPortraitSource();
-    }
-
-    function renderAuroraAscii(nowSec) {
-      if (!aReady) return;
-      actx.fillStyle = '#070912';
-      actx.fillRect(0, 0, acv.width, acv.height);
-      actx.font = `bold ${aFs}px ui-monospace,Menlo,Consolas,monospace`;
-      actx.textAlign = 'center';
-      actx.textBaseline = 'middle';
-
-      const pulse = isSongPlaying ? (0.88 + 0.14 * Math.sin(nowSec * 5.2)) : 0.95;
-
-      for (let r = 0; r < aRows; r++) {
-        const ny = r / aRows;
-        for (let c = 0; c < aCols; c++) {
-          const nx = c / aCols;
-          const wave = Math.sin(nx * 9 + nowSec * 2.2 + ny * 5) * 0.5 + 0.5;
-          const driftC = Math.max(0, Math.min(aCols - 1, Math.round(c + Math.sin(ny * 7 + nowSec * 1.4) * (isSongPlaying ? 1.1 : 0.45))));
-          const [br, bg, bb] = aPixels[r][driftC];
-
-          const tintR = Math.min(255, (br * 0.92 + 35 * wave) * pulse);
-          const tintG = Math.min(255, (bg * 0.88 + 18 * (1 - wave)) * pulse);
-          const tintB = Math.min(255, (bb * 0.96 + 42 * wave) * pulse);
-
-          const lum = (0.3 * tintR + 0.59 * tintG + 0.11 * tintB) / 255;
-          const idx = Math.max(0, Math.min(aRamp.length - 1, Math.floor(lum * aRamp.length)));
-          const ch = aRamp[idx];
-          if (ch === ' ') continue;
-
-          actx.fillStyle = `rgb(${tintR | 0},${tintG | 0},${tintB | 0})`;
-          actx.fillText(ch, (c + 0.5) * aCw, (r + 0.5) * aFs);
-        }
-      }
-    }
-
-    // ---- Stream real de "What Would I Do?" - Strawberry Guy (sin archivos externos) ----
+    // ---- Reproductor estilo Spotify ("What Would I Do?" - Strawberry Guy) ----
     const spWidget = document.getElementById('sp-widget');
     const spStatus = document.getElementById('sp-status');
     const spToggle = document.getElementById('sp-toggle');
@@ -629,7 +499,7 @@
               isSongPlaying = true;
               spWidget.classList.add('playing');
               spToggle.textContent = '❚❚';
-              spStatus.textContent = 'Reproduciendo en la galaxia';
+              spStatus.textContent = 'Reproduciendo ahora';
             } else if (e.data === YT.PlayerState.PAUSED) {
               isSongPlaying = false;
               spWidget.classList.remove('playing');
@@ -706,8 +576,10 @@
       const m = i => i <= 0 ? 1 : i > 2 ? 0 : sm((T - (st[i] - 1.2)) / 2.4), w = [0, 1, 2].map(i => m(i) - m(i + 1)), act = []; dom = 0;
       for (let i = 0; i < 3; i++) { if (w[i] > .002) act.push(i); if (w[i] > w[dom]) dom = i }
 
-      // Dispara la música real exactamente al llegar a la escena de la galaxia
-      if ((dom === 2 || T >= st[2]) && !galaxyAudioTriggered) {
+      // Mostrar el reproductor y reproducir la música SOLO en la última escena (galaxia)
+      const inGalaxy = dom === 2 || T >= st[2] - 0.6;
+      spWidget.classList.toggle('visible', inGalaxy);
+      if (inGalaxy && !galaxyAudioTriggered) {
         galaxyAudioTriggered = true;
         playRealSong(true);
       }
@@ -729,8 +601,6 @@
       if (fc & 1) { g.clearRect(0, 0, gk.width, gk.height); g.drawImage(ac, 0, 0, gk.width, gk.height) }
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .3; ctx.drawImage(gk, 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 
-      renderAuroraAscii(T);
-
       dots.forEach((d, i) => d.className = i === dom ? 'on' : i < dom ? 'dn' : '');
       nx.textContent = dom === 2 ? 'Replay' : 'Next Scene';
       const n = Math.floor((T - (st[2] + 4.5)) * 13); box.classList.toggle('on', T > st[2] + 3);
@@ -743,17 +613,19 @@
       T = st[dom + 1] - 1.2 + .01;
       if (dom + 1 === 2 && !galaxyAudioTriggered) {
         galaxyAudioTriggered = true;
+        spWidget.classList.add('visible');
         playRealSong(true);
       }
     }
 
     function replay() {
       T = 0; typed = -2; galaxyAudioTriggered = false; manualPausedByUser = false; pendingPlayOnGalaxy = false;
+      spWidget.classList.remove('visible');
       if (ytReady && ytPlayer) { ytPlayer.pauseVideo(); ytPlayer.seekTo(0, true); }
       isSongPlaying = false;
       spFill.style.width = '0%'; spCur.textContent = '0:00';
       spWidget.classList.remove('playing'); spToggle.textContent = '▶';
-      spStatus.textContent = 'Suena al llegar a la galaxia';
+      spStatus.textContent = 'Listo para sonar';
       box.classList.remove('on'); box.textContent = '';
     }
 
